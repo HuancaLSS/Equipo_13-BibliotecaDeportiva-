@@ -1,0 +1,6 @@
+apellidos 	 nombres
+Cayllagua Mamani Franklin
+Huanca Lopez	 Sergio Santiago
+Mamani Clavijo	 Omar
+Siñani Chavez	 Juan Manuel
+Yupanqui Torrez	 Diego
