@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %} {% block title %}Mis Alquileres - Biblioteca Deportiva{% endblock %}
+
+{% block content %}
+<div class="py-10 px-4">
+    <div class="max-w-5xl mx-auto">
+        
+        <div class="mb-10 text-center md:text-left border-b border-slate-700 pb-6">
+            <h1 class="text-4xl font-extrabold text-white tracking-tight">
+                Historial de Préstamos <span class="text-yellow-400">.</span>
+            </h1>
+            <p class="text-slate-400 mt-2 text-lg">
+                Gestiona tus devoluciones y revisa tu actividad reciente.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6">
+            
+            {% for a in alquileres %}
+                
+                <div class="relative flex flex-col md:flex-row rounded-2xl overflow-hidden border transition-all duration-300 group
+                    {% if a.estado == 'Devuelto' %} 
+                        bg-slate-800/40 border-slate-700/50 opacity-60 hover:opacity-100
+                    {% elif a.estado == 'Mora' %}
+                        bg-slate-800 border-l-4 border-l-red-500 border-y-slate-700 border-r-slate-700 shadow-lg shadow-red-900/20
+                    {% else %} 
+                        bg-slate-800 border-slate-600 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-900/20 transform hover:-translate-y-1
+                    {% endif %}">
+                    
+                    <div class="w-full md:w-48 h-40 md:h-auto relative bg-slate-900 overflow-hidden">
+                        
+                        <img src="{% static 'img/materiales/' %}{{ a.material.imagen }}" 
+                            alt="{{ a.material.nombre }}" 
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"onerror="this.src='{% static 'img/materiales/sin_imagen.png' %}'">
+                        
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-60"></div>
+                        
+                        <div class="absolute top-3 left-3 bg-slate-900/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-lg border border-slate-700 text-slate-300 shadow-md z-10">
+                            <i class="far fa-calendar-alt mr-1 text-yellow-500"></i> {{ a.fecha_prestamo|date:"d M" }}
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex flex-col md:flex-row flex-grow justify-between items-start md:items-center gap-6">
+                        
+                        <div class="flex-grow">
+                            <div class="flex items-center gap-3 mb-2">
+                                {% if a.estado == 'Devuelto' %}
+                                    <span class="bg-slate-700 text-slate-400 text-xs font-bold px-2 py-1 rounded border border-slate-600 uppercase tracking-wider">
+                                        <i class="fas fa-archive mr-1"></i> Devuelto
+                                    </span>
+                                {% elif a.estado == 'Mora' %}
+                                    <span class="bg-red-500/10 text-red-400 text-xs font-bold px-2 py-1 rounded border border-red-500/30 uppercase tracking-wider animate-pulse">
+                                        <i class="fas fa-exclamation-triangle mr-1"></i> En Demora
+                                    </span>
+                                {% else %}
+                                    <span class="bg-green-500/10 text-green-400 text-xs font-bold px-2 py-1 rounded border border-green-500/30 uppercase tracking-wider">
+                                        <i class="fas fa-clock mr-1"></i> Activo
+                                    </span>
+                                {% endif %}
+                                
+                                <span class="text-xs text-slate-500 font-mono group-hover:text-slate-300 transition">#TICKET-{{ a.id }}</span>
+                            </div>
+
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-yellow-400 transition">{{ a.material.nombre }}</h3>
+                            
+                            <div class="text-sm text-slate-400 space-y-1.5">
+                                {% if a.fecha_devolucion %}
+                                    <p class="flex items-center gap-2">
+                                        <i class="fas fa-check-double text-slate-500 w-4 text-center"></i> 
+                                        <span>Devuelto el: <span class="text-slate-300">{{ a.fecha_devolucion|date:"d M, Y" }}</span></span>
+                                    </p>
+                                {% else %}
+                                    <p class="flex items-center gap-2">
+                                        <i class="fas fa-hourglass-half text-blue-400 w-4 text-center"></i> 
+                                        <span>Límite: <span class="text-blue-300 font-medium">7 días desde préstamo</span></span>
+                                    </p>
+                                {% endif %}
+
+                                {% if a.multa > 0 %}
+                                    <div class="mt-2 inline-block">
+                                        <p class="text-red-400 font-bold bg-red-500/10 border border-red-500/20 px-3 py-1 rounded-lg text-xs flex items-center gap-2">
+                                            <i class="fas fa-money-bill-wave"></i> Multa pendiente: ${{ a.multa }}
+                                        </p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="w-full md:w-auto flex flex-col gap-2">
+                            {% if a.estado != 'Devuelto' %}
+                                <a href="{% url 'devolver_material' a.id %}" 
+                                    class="group/btn flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-blue-900/40 w-full md:w-auto border border-blue-500">
+                                    <span>Devolver</span>
+                                    <i class="fas fa-hand-holding md:group-hover/btn:translate-x-1 transition-transform"></i>
+                                </a>
+                            {% else %}
+                                <button disabled class="flex items-center justify-center gap-2 bg-slate-700/50 text-slate-500 font-bold py-2 px-6 rounded-xl cursor-default w-full md:w-auto border border-slate-600/50">
+                                    <i class="fas fa-check"></i> Completado
+                                </button>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+            
+            {% empty %}
+                <div class="text-center py-20 bg-slate-800 rounded-3xl border border-dashed border-slate-600">
+                    <div class="bg-slate-700 p-6 rounded-full inline-block mb-4 text-slate-500">
+                        <i class="fas fa-history text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Aún no tienes historial</h3>
+                    <p class="text-slate-400 mb-6 mt-2">Cuando alquiles tu primer material, aparecerá aquí.</p>
+                    <a href="{% url 'lista_materiales' %}" class="text-yellow-400 font-bold hover:text-yellow-300 hover:underline transition">
+                        Ir al Catálogo &rarr;
+                    </a>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

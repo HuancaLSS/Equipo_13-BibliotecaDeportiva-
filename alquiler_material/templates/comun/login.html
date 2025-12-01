@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Iniciar Sesión - Biblioteca Deportiva{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-150px)] py-10 px-4">
+
+    <div class="flex flex-col md:flex-row bg-slate-800 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden max-w-5xl w-full mx-auto border border-slate-600 relative">
+
+        <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center relative">
+            
+            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-600 rounded-bl-full opacity-5 pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-24 h-24 bg-yellow-500 rounded-tr-full opacity-5 pointer-events-none"></div>
+
+            <div class="max-w-sm mx-auto w-full z-10">
+                
+                <h2 class="text-3xl font-extrabold text-white mb-2 flex items-center gap-2">
+                    Bienvenido <span class="text-yellow-400">.</span>
+                </h2>
+                <p class="text-slate-400 mb-8 text-sm font-medium">Ingresa tus credenciales para acceder al sistema.</p>
+
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-yellow-400 uppercase tracking-widest mb-2">Usuario</label>
+                        <div class="relative group">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 group-focus-within:text-blue-400 transition">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <input type="text" name="username" required 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-600 bg-slate-900/50 text-white placeholder-slate-500 focus:bg-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 outline-none transition shadow-inner font-medium"
+                                placeholder="Ej. juanperez">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-yellow-400 uppercase tracking-widest mb-2">Contraseña</label>
+                        <div class="relative group">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 group-focus-within:text-blue-400 transition">
+                                <i class="fas fa-lock"></i>
+                            </span>
+                            <input type="password" name="password" required 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-600 bg-slate-900/50 text-white placeholder-slate-500 focus:bg-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 outline-none transition shadow-inner font-medium"
+                                placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-900/40 transition transform hover:-translate-y-0.5 flex justify-center items-center gap-2 mt-4 border border-blue-500">
+                        <span>Ingresar</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="my-8 flex items-center">
+                    <div class="flex-grow border-t border-slate-700"></div>
+                    <span class="flex-shrink-0 mx-4 text-slate-500 text-xs uppercase tracking-wide">¿No tienes cuenta?</span>
+                    <div class="flex-grow border-t border-slate-700"></div>
+                </div>
+
+                <a href="{% url 'registro' %}" 
+                    class="w-full block text-center bg-slate-700/50 border border-slate-600 text-slate-300 font-bold py-3 px-4 rounded-xl hover:bg-slate-700 hover:text-white hover:border-yellow-500/50 transition duration-200 text-sm">
+                    Crear cuenta nueva
+                </a>
+            </div>
+        </div>
+
+        <div class="hidden md:block w-1/2 bg-cover bg-center relative"style="background-image: url('{% static 'img/materiales/sin_imagen.png' %}');">
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-800 via-slate-900/60 to-slate-900/30 flex flex-col justify-end p-12">
+                <h3 class="text-3xl font-bold mb-2 text-white">Gestión Profesional</h3>
+                <p class="text-blue-200 text-lg opacity-90">Controla el inventario, préstamos y devoluciones de tu centro deportivo.</p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Alquiler{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        #mobile-menu { transition: max-height 0.3s ease-in-out; }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-gradient-to-b from-slate-900 to-slate-800 flex flex-col min-h-screen text-slate-300">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md border-b border-white/10 shadow-2xl sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="{% url 'inicio' %}" class="text-2xl font-bold flex items-center gap-2 hover:text-yellow-400 transition duration-300 text-white">
+                    <i class="fas fa-running text-yellow-400"></i> 
+                    <span>Alquiler<span class="text-blue-500">App</span></span>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    {% if user.is_authenticated %}
+                        
+                        {% if not user.is_superuser %}
+                            <a href="{% url 'lista_materiales' %}" class="flex items-center gap-1 hover:text-yellow-400 transition text-slate-300 font-medium">
+                                <i class="fas fa-dumbbell text-sm"></i> Materiales
+                            </a>
+                            <a href="{% url 'mis_alquileres' %}" class="flex items-center gap-1 hover:text-yellow-400 transition text-slate-300 font-medium">
+                                <i class="fas fa-clipboard-list text-sm"></i> Mis Alquileres
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.is_superuser %}
+                            <div class="relative group py-4">
+                                <button class="flex items-center gap-1 text-yellow-400 hover:text-yellow-300 font-bold focus:outline-none">
+                                    <span><i class="fas fa-shield-alt mr-1"></i> Admin</span> 
+                                    <i class="fas fa-chevron-down text-xs transition-transform group-hover:rotate-180"></i>
+                                </button>
+                                <div class="absolute right-0 top-full w-56 bg-slate-800 text-slate-200 rounded-xl shadow-2xl border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform group-hover:translate-y-0 translate-y-2 overflow-hidden">
+                                    <div class="py-2">
+                                        <a href="{% url 'dashboard' %}" class="block px-4 py-2 hover:bg-white/10 hover:text-yellow-400 transition"><i class="fas fa-tachometer-alt w-6"></i> Dashboard</a>
+                                        <div class="border-t border-white/10 my-1"></div>
+                                        <a href="{% url 'lista_alquileres' %}" class="block px-4 py-2 hover:bg-white/10 hover:text-yellow-400 transition"><i class="fas fa-receipt w-6"></i> Alquileres</a>
+                                        <a href="{% url 'lista_materiales_admin' %}" class="block px-4 py-2 hover:bg-white/10 hover:text-yellow-400 transition"><i class="fas fa-box w-6"></i> Materiales</a>
+                                        <a href="{% url 'lista_socios' %}" class="block px-4 py-2 hover:bg-white/10 hover:text-yellow-400 transition"><i class="fas fa-users w-6"></i> Socios</a>
+                                        <a href="{% url 'lista_condiciones' %}" class="block px-4 py-2 hover:bg-white/10 hover:text-yellow-400 transition"><i class="fas fa-tags w-6"></i> Condiciones</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="flex items-center gap-4 ml-4 border-l border-white/10 pl-4">
+                            <span class="text-sm font-medium text-slate-400">
+                                {{ user.username }}
+                            </span>
+                            <a href="{% url 'logout' %}" class="bg-red-600/80 hover:bg-red-500 text-white p-2 rounded-full transition duration-300 shadow-lg hover:shadow-red-500/50" title="Cerrar Sesión">
+                                <i class="fas fa-power-off"></i>
+                            </a>
+                        </div>
+
+                    {% else %}
+                        <div class="flex items-center gap-4">
+                            <a href="{% url 'login' %}" class="hover:text-yellow-400 transition font-medium text-slate-300">Iniciar Sesión</a>
+                            <a href="{% url 'registro' %}" class="bg-yellow-500 hover:bg-yellow-400 text-slate-900 px-5 py-2 rounded-full font-bold transition shadow-lg shadow-yellow-500/20 transform hover:-translate-y-0.5">
+                                Registrarse
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <button id="mobile-menu-btn" class="md:hidden text-white focus:outline-none text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-t border-white/10">
+            <div class="px-4 py-3 space-y-2 text-slate-300">
+                {% if user.is_authenticated %}
+                    {% if not user.is_superuser %}
+                        <a href="{% url 'lista_materiales' %}" class="block py-2 hover:bg-white/10 rounded px-2 text-yellow-400">Materiales</a>
+                        <a href="{% url 'mis_alquileres' %}" class="block py-2 hover:bg-white/10 rounded px-2 text-yellow-400">Mis Alquileres</a>
+                    {% endif %}
+                    
+                    {% if user.is_superuser %}
+                        <div class="border-t border-white/10 my-2 pt-2">
+                            <p class="text-xs text-slate-500 uppercase font-bold mb-2 px-2">Administración</p>
+                            <a href="{% url 'dashboard' %}" class="block py-2 hover:bg-white/10 rounded px-2">Dashboard</a>
+                            <a href="{% url 'lista_alquileres' %}" class="block py-2 hover:bg-white/10 rounded px-2">Alquileres</a>
+                        </div>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="block py-2 text-red-400 font-bold hover:bg-white/10 rounded px-2 mt-2">Salir</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="block py-2 hover:bg-white/10 rounded px-2">Ingresar</a>
+                    <a href="{% url 'registro' %}" class="block py-2 text-yellow-400 font-bold hover:bg-white/10 rounded px-2">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 mt-6">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flex items-center p-4 mb-4 text-sm rounded-xl shadow-lg border-l-4 backdrop-blur-sm
+                    {% if message.tags == 'error' %} bg-red-500/10 border-red-500 text-red-200 
+                    {% elif message.tags == 'success' %} bg-green-500/10 border-green-500 text-green-200 
+                    {% else %} bg-blue-500/10 border-blue-500 text-blue-200 {% endif %}" role="alert">
+                    
+                    <i class="fas {% if message.tags == 'error' %} fa-exclamation-circle {% elif message.tags == 'success' %} fa-check-circle {% else %} fa-info-circle {% endif %} mr-3 text-lg"></i>
+                    <span class="font-medium">{{ message }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    
+    <main class="w-full min-h-screen flex-grow m-0 p-0 bg-gradient-to-br  to-slate-300">
+    {% block content %}
+    {% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-white pt-10 pb-6 mt-auto border-t-4 border-yellow-500">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-running text-yellow-500"></i> AlquilerApp</h3>
+                    <p class="text-gray-400 text-sm">
+                        Sistema integral para la gestión de equipamiento deportivo. Administra préstamos, devoluciones y stock de manera eficiente.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-gray-200">Enlaces Rápidos</h3>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="{% url 'inicio' %}" class="hover:text-yellow-400 transition">Inicio</a></li>
+                        <li><a href="#" class="hover:text-yellow-400 transition">Catálogo</a></li>
+                        <li><a href="#" class="hover:text-yellow-400 transition">Reglamento</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-gray-200">Contacto</h3>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> Av. Deporte 123, Ciudad</li>
+                        <li><i class="fas fa-envelope mr-2"></i> contacto@alquilerapp.com</li>
+                        <li><i class="fas fa-phone mr-2"></i> +591 700-000-00</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-6 text-center text-gray-500 text-xs">
+                &copy; 2025 Sistema de Alquiler de Materiales. Desarrollado con Django y Tailwind.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
+

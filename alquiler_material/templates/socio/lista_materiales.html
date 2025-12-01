@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Catálogo de Materiales - Biblioteca Deportiva{% endblock %}
+
+{% block content %}
+<div class="py-10 px-4">
+    <div class="max-w-7xl mx-auto">
+        
+<div class="flex flex-col xl:flex-row justify-between items-end mb-10 gap-6 border-b border-slate-700 pb-6">
+    <div>
+        <h1 class="text-4xl font-extrabold text-white tracking-tight">
+            Catálogo Deportivo <span class="text-yellow-400">.</span>
+        </h1>
+        <p class="text-slate-400 mt-2 text-lg">
+            Equipamiento profesional disponible para reserva inmediata.
+        </p>
+    </div>
+    
+    <div class="flex flex-col md:flex-row gap-4 w-full xl:w-auto">
+
+        <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+
+            <div class="relative w-full md:w-52 group">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <i class="fas fa-tags text-slate-500 group-hover:text-blue-400 transition-colors duration-300"></i>
+                </div>
+
+                <select id="filterCondition" 
+                    class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-600 bg-slate-800 text-slate-200 text-sm font-bold focus:border-blue-400 focus:ring-1 focus:ring-blue-400/50 outline-none transition-all shadow-lg appearance-none cursor-pointer hover:border-slate-500">
+                    <option value="all" class="bg-slate-800 text-slate-300"> Todo</option>
+                    <option value="Nuevo" class="bg-slate-800 text-green-300"> Nuevo</option>
+                    <option value="Bueno" class="bg-slate-800 text-blue-300"> Bueno</option>
+                </select>
+
+                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
+                    <i class="fas fa-filter text-[10px] text-slate-500 group-hover:text-blue-400 transition-colors"></i>
+                </div>
+            </div>
+
+        </div>
+        <div class="relative w-full md:w-80 group">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 group-focus-within:text-yellow-400 transition">
+                <i class="fas fa-search"></i>
+            </span>
+            <input type="text" 
+                id="searchInput"
+                class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-600 bg-slate-800 text-white placeholder-slate-500 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 outline-none transition shadow-lg"
+                placeholder="Buscar material...">
+        </div>
+    </div>
+</div>
+
+        <div id="materialGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            
+            {% for material in materiales %}
+                
+                <div class="material-card bg-slate-800 rounded-2xl shadow-lg border border-slate-600 overflow-hidden hover:shadow-blue-500/20 hover:border-blue-500/50 transition-all duration-300 transform hover:-translate-y-2 group flex flex-col h-full relative"
+                    
+                    data-stock="{% if material.cantidad > 0 %}available{% else %}out{% endif %}"
+                    data-condicion="{{ material.condicion.nombre }}">
+
+                    <div class="absolute top-3 right-3 z-10">
+                        {% if material.cantidad > 5 %}
+                            <span class="bg-slate-900/80 backdrop-blur text-green-400 text-xs font-bold px-3 py-1 rounded-full border border-green-500/30 flex items-center gap-1 shadow-lg">
+                                <i class="fas fa-circle text-[8px]"></i> {{ material.cantidad }} Disp.
+                            </span>
+                        {% elif material.cantidad > 0 %}
+                            <span class="bg-slate-900/80 backdrop-blur text-yellow-400 text-xs font-bold px-3 py-1 rounded-full border border-yellow-500/30 flex items-center gap-1 shadow-lg">
+                                <i class="fas fa-circle text-[8px]"></i> Últimos {{ material.cantidad }}
+                            </span>
+                        {% else %}
+                            <span class="bg-slate-900/80 backdrop-blur text-red-400 text-xs font-bold px-3 py-1 rounded-full border border-red-500/30 flex items-center gap-1 shadow-lg">
+                                <i class="fas fa-times-circle"></i> Agotado
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="relative h-56 bg-slate-900 overflow-hidden group-hover:opacity-100">
+                        <img src="{% static 'img/materiales/' %}{{ material.imagen }}" 
+                            alt="{{ material.nombre }}" 
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100"onerror="this.src='{% static 'img/materiales/sin_imagen.png' %}'"> 
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-800 via-transparent to-transparent opacity-80"></div>
+                    </div>
+
+                    <div class="p-6 flex flex-col flex-grow">
+                        
+                        <div class="text-xs font-bold text-blue-400 uppercase tracking-widest mb-2 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Equipamiento
+                        </div>
+
+                        <h3 class="material-title text-xl font-bold text-white mb-3 group-hover:text-yellow-400 transition line-clamp-2">
+                            {{ material.nombre }}
+                        </h3>
+
+                        <p class="text-slate-400 text-sm mb-6 line-clamp-2 leading-relaxed">
+                            {{ material.descripcion|default:"Material profesional verificado para uso deportivo." }}
+                        </p>
+
+                        <div class="mt-auto pt-4 border-t border-slate-700 flex items-center justify-between">
+                            
+                            <div class="flex items-center gap-2 text-xs text-slate-300">
+                                <i class="fas fa-shield-alt text-slate-500"></i>
+                                <span>{{ material.condicion.nombre|default:"Estándar" }}</span>
+                            </div>
+
+                            {% if material.cantidad > 0 %}
+                                <a href="{% url 'solicitar_material' material.id %}" 
+                                    class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-2.5 px-5 rounded-lg shadow-lg shadow-blue-900/50 transition-all hover:scale-105 flex items-center gap-2 border border-blue-500">
+                                    <span>Alquilar</span>
+                                    <i class="fas fa-chevron-right text-[10px]"></i>
+                                </a>
+                            {% else %}
+                                <button disabled class="bg-slate-700/50 text-slate-500 text-sm font-bold py-2.5 px-5 rounded-lg cursor-not-allowed border border-slate-600">
+                                    Sin Stock
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            
+            {% empty %}
+                <div class="col-span-full text-center py-24">
+                    <div class="inline-block p-6 rounded-full bg-slate-800 mb-4 border border-slate-700">
+                        <i class="fas fa-box-open text-5xl text-slate-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-300">Inventario Vacío</h3>
+                    <p class="text-slate-500 mt-2">No se encontraron materiales disponibles.</p>
+                </div>
+            {% endfor %}
+            
+        </div>
+        
+        <div id="noResultsMessage" class="hidden text-center py-24">
+            <div class="inline-block p-6 rounded-full bg-slate-800 mb-4 border border-slate-700">
+                <i class="fas fa-search text-5xl text-yellow-400"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-300">Sin coincidencias</h3>
+            <p class="text-slate-500 mt-2">No encontramos ningún material con ese nombre.</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Seleccionar elementos (SOLO LOS QUE EXISTEN)
+    const searchInput = document.getElementById('searchInput');
+    const filterCondition = document.getElementById('filterCondition');
+    const cards = document.querySelectorAll('.material-card');
+    const noResultsMsg = document.getElementById('noResultsMessage');
+
+    // 2. Función maestra de filtrado
+    function filterMaterials() {
+        // Obtenemos valores y convertimos a minúsculas para evitar errores de mayúsculas
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const conditionValue = filterCondition.value; // 'all', 'Nuevo', 'Bueno'
+        
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            // Obtener datos de la tarjeta
+            // Usamos optional chaining (?) para evitar errores si algún elemento falta
+            const title = card.querySelector('h3')?.textContent.toLowerCase() || "";
+            const desc = card.querySelector('p')?.textContent.toLowerCase() || "";
+            const cardCondition = card.getAttribute('data-condicion'); // Obtiene "Nuevo", "Bueno", etc.
+
+            // 3. Comprobar condiciones
+            
+            // A) Coincide Texto? (Buscamos en título O descripción)
+            const matchesSearch = title.includes(searchTerm) || desc.includes(searchTerm);
+            
+            // B) Coincide Condición?
+            // Si es 'all' pasa siempre. Si no, comparamos valores (limpiando espacios)
+            const matchesCondition = (conditionValue === 'all') || 
+                                     (cardCondition && cardCondition.trim() === conditionValue.trim());
+
+            // 4. Mostrar u Ocultar
+            // Nota: eliminamos la lógica de stock porque no tienes el input en el HTML
+            if (matchesSearch && matchesCondition) {
+                card.classList.remove('hidden');
+                card.classList.add('flex'); // Usamos flex para mantener el diseño de la tarjeta
+                visibleCount++;
+            } else {
+                card.classList.add('hidden');
+                card.classList.remove('flex');
+            }
+        });
+
+        // 5. Mensaje de "Sin resultados"
+        if (visibleCount === 0) {
+            noResultsMsg.classList.remove('hidden');
+        } else {
+            noResultsMsg.classList.add('hidden');
+        }
+    }
+
+    // 6. Escuchar eventos (Solo en los inputs que existen)
+    if(searchInput) searchInput.addEventListener('input', filterMaterials);
+    if(filterCondition) filterCondition.addEventListener('change', filterMaterials);
+});
+</script>
+
+{% endblock %}  
