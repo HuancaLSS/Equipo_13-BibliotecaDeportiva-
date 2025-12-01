@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if es_creacion %}Nuevo Socio{% else %}Editar Socio{% endif %} - Administración
+{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/95 backdrop-blur-sm overflow-y-auto">
+
+    <div class="relative w-full max-w-2xl bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden animate-fade-in-up my-auto">
+        
+        <div class="absolute top-0 right-0 w-32 h-32 bg-green-500 rounded-bl-full opacity-5 pointer-events-none"></div>
+        
+        <div class="h-1 w-full bg-gradient-to-r from-blue-500 via-green-500 to-yellow-500"></div>
+
+        <a href="{% url 'lista_socios' %}" class="absolute top-4 right-4 text-slate-500 hover:text-white transition hover:rotate-90 duration-300 z-20">
+            <i class="fas fa-times text-xl"></i>
+        </a>
+
+        <div class="p-8 md:p-10 relative z-10">
+            
+            <div class="flex items-center gap-4 mb-8 border-b border-slate-700 pb-6">
+                <div class="w-14 h-14 bg-slate-700 rounded-2xl flex items-center justify-center text-green-400 shadow-inner border border-slate-600">
+                    <i class="fas {% if es_creacion %} fa-user-plus {% else %} fa-user-edit {% endif %} text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-white">
+                        {% if es_creacion %}Registrar Socio{% else %}Editar Socio{% endif %}
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">
+                        {% if es_creacion %}Crea un nuevo perfil de acceso.{% else %}Modificando a <span class="text-green-400">{{ socio.nombre }}</span>.{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if form.errors %}
+                <div class="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg text-red-200 text-sm">
+                    <strong class="flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> Revisa los datos:</strong>
+                    <ul class="mt-1 list-disc list-inside opacity-80">
+                        {% for field in form %}
+                            {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+
+                {% if es_creacion %}
+                    <div class="bg-blue-500/5 p-5 rounded-xl border border-blue-500/20">
+                        <h3 class="text-xs font-bold text-blue-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                            <i class="fas fa-key"></i> Acceso
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Usuario</label>
+                                <input type="text" name="username_manual" required
+                                    class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition placeholder-slate-600"
+                                    placeholder="Ej. jperez">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Contraseña</label>
+                                <input type="password" name="password_manual" required
+                                    class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition placeholder-slate-600"
+                                    placeholder="••••••••">
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-green-400 uppercase tracking-widest mb-2">Nombre Completo</label>
+                        <input type="text" name="nombre" value="{{ form.nombre.value|default_if_none:'' }}" required
+                            class="w-full bg-slate-900/50 border border-slate-600 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none transition font-medium"
+                            placeholder="Ej. Juan Pérez">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">C.I. / Documento</label>
+                            <input type="text" name="ci" value="{{ form.ci.value|default_if_none:'' }}" required
+                                class="w-full bg-slate-900/50 border border-slate-600 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:border-green-500 outline-none transition font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Teléfono</label>
+                            <input type="text" name="telefono" value="{{ form.telefono.value|default_if_none:'' }}"
+                                class="w-full bg-slate-900/50 border border-slate-600 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:border-green-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Dirección</label>
+                        <input type="text" name="direccion" value="{{ form.direccion.value|default_if_none:'' }}"
+                            class="w-full bg-slate-900/50 border border-slate-600 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:border-green-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-6 mt-4 border-t border-slate-700">
+                    <a href="{% url 'lista_socios' %}" class="w-1/3 py-3 rounded-xl border border-slate-600 text-slate-400 font-bold text-center hover:bg-slate-700 hover:text-white transition text-sm">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="w-2/3 bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-green-900/50 transition transform hover:-translate-y-0.5 text-sm flex items-center justify-center gap-2">
+                        <i class="fas fa-save"></i>
+                        <span>{% if es_creacion %}Registrar{% else %}Guardar Cambios{% endif %}</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes fade-in-up {
+        0% { opacity: 0; transform: scale(0.95); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-fade-in-up { animation: fade-in-up 0.3s ease-out forwards; }
+</style>
+{% endblock %}

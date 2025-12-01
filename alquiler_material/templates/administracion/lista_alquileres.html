@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Alquileres - Administración{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-10 px-4 -mx-4 -my-6">
+    <div class="max-w-7xl mx-auto">
+        
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-4xl font-extrabold text-white tracking-tight">
+                    Control de Alquileres <span class="text-blue-500">.</span>
+                </h1>
+                <p class="text-slate-400 mt-1 text-lg">Historial completo de transacciones y multas.</p>
+            </div>
+            
+            <div class="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 text-slate-400 text-sm font-bold flex items-center gap-2">
+                <i class="fas fa-info-circle text-blue-500"></i>
+                <span>Haz clic en los títulos para ordenar</span>
+            </div>
+        </div>
+
+        <div class="bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden">
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/50 border-b border-slate-700">
+                            <th class="px-6 py-5 text-xs font-bold text-blue-400 uppercase tracking-widest">Ticket / Socio</th>
+                            <th class="px-6 py-5 text-xs font-bold text-blue-400 uppercase tracking-widest">Material</th>
+                            
+                            <th class="px-6 py-5 text-xs font-bold text-yellow-400 uppercase tracking-widest cursor-pointer hover:bg-slate-700/50 transition select-none group"onclick="window.location.href='?orden={% if request.GET.orden == 'devolucion' %}prestamo{% else %}devolucion{% endif %}'">
+                                
+                                <div class="flex items-center gap-2">
+                                    {% if request.GET.orden == 'devolucion' %}
+                                        <span class="text-blue-400">Devolución</span>
+                                        <i class="fas fa-sort-amount-down text-blue-400"></i>
+                                    {% else %}
+                                        <span class="text-green-400">Préstamo</span>
+                                        <i class="fas fa-sort-amount-down text-green-400"></i>
+                                    {% endif %}
+                                    
+                                    <i class="fas fa-exchange-alt text-slate-600 text-[10px] ml-1 opacity-50 group-hover:opacity-100" title="Cambiar criterio"></i>
+                                </div>
+                            </th>
+
+                            <th class="px-6 py-5 text-xs font-bold text-yellow-400 uppercase tracking-widest text-center cursor-pointer hover:bg-slate-700/50 transition select-none group"onclick="window.location.href='?orden={% if request.GET.orden == 'estado_asc' %}estado_desc{% else %}estado_asc{% endif %}'">
+                                <div class="flex items-center justify-center gap-2">
+                                    Estado
+                                    {% if request.GET.orden == 'estado_asc' %}
+                                        <i class="fas fa-sort-alpha-down text-yellow-400"></i>
+                                    {% elif request.GET.orden == 'estado_desc' %}
+                                        <i class="fas fa-sort-alpha-down-alt text-yellow-400"></i>
+                                    {% else %}
+                                        <i class="fas fa-sort text-slate-600 group-hover:text-yellow-400/50"></i>
+                                    {% endif %}
+                                </div>
+                            </th>
+
+                            <th class="px-6 py-5 text-xs font-bold text-blue-400 uppercase tracking-widest text-center">Multa</th>
+                            <th class="px-6 py-5 text-xs font-bold text-blue-400 uppercase tracking-widest text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody class="divide-y divide-slate-700">
+                        {% for alquiler in alquileres %}
+                        <tr class="hover:bg-white/5 transition duration-150 group">
+                            
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2 py-1 rounded bg-slate-700 text-slate-300 text-xs font-mono border border-slate-600">#{{ alquiler.id }}</span>
+                                    <div>
+                                        <div class="text-sm font-bold text-white">{{ alquiler.socio.nombre }}</div>
+                                        <div class="text-xs text-slate-500">CI: {{ alquiler.socio.ci }}</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-2 text-slate-300">
+                                    <i class="fas fa-box text-slate-500"></i>
+                                    <span class="text-sm font-medium">{{ alquiler.material.nombre }}</span>
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex flex-col text-xs gap-1.5">
+                                    <div class="text-green-400 font-medium flex items-center gap-1">
+                                        <i class="fas fa-arrow-up"></i> {{ alquiler.fecha_prestamo|date:"d M, Y" }}
+                                    </div>
+                                    {% if alquiler.fecha_devolucion %}
+                                        <div class="text-blue-400 font-medium flex items-center gap-1">
+                                            <i class="fas fa-arrow-down"></i> {{ alquiler.fecha_devolucion|date:"d M, Y" }}
+                                        </div>
+                                    {% else %}
+                                        <div class="text-slate-500 italic flex items-center gap-1">
+                                            <i class="far fa-clock"></i> Pendiente
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                {% if alquiler.estado == 'Mora' %}
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-red-500/10 text-red-400 border border-red-500/50 animate-pulse shadow-[0_0_10px_rgba(248,113,113,0.3)]">
+                                        DEMORA
+                                    </span>
+                                {% elif alquiler.estado == 'Devuelto' %}
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-slate-700 text-slate-400 border border-slate-600">
+                                        DEVUELTO
+                                    </span>
+                                {% else %}
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/50">
+                                        PRESTADO
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                {% if alquiler.multa > 0 %}
+                                    <span class="text-red-400 font-bold bg-red-900/20 px-2 py-1 rounded border border-red-900/50">
+                                        ${{ alquiler.multa }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-slate-600 text-xs">--</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'editar_alquiler' alquiler.id %}" class="p-2 bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500 hover:text-slate-900 rounded-lg transition border border-yellow-500/20" title="Editar">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                    <a href="{% url 'eliminar_alquiler' alquiler.id %}" class="p-2 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white rounded-lg transition border border-red-500/20" title="Eliminar">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-8 text-center">
+            <a href="{% url 'dashboard' %}" class="text-slate-500 hover:text-white transition text-sm font-bold">
+                &larr; Volver al Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
